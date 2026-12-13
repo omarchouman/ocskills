@@ -1,6 +1,6 @@
 # Working in this repository
 
-This repo is a Claude Code plugin whose content is prose: six skills that tell agents how to
+This repo is a Claude Code plugin whose content is prose: skills that tell agents how to
 build software. There is no application code, no test suite and no build. The work is writing
 and editing rules, so the conventions below are about rules and commits, not about code.
 
@@ -44,7 +44,7 @@ When it is a judgment call, run the full flow.
 
 Full flow only. Produce a step-by-step plan and get it approved before editing anything. The
 cost of a wrong structural change here is a renumbering that strands cross-references across
-five skills, which is tedious rather than dangerous, so the bar for this gate is "would I have
+the other skills, which is tedious rather than dangerous, so the bar for this gate is "would I have
 to redo several files if this shape is wrong".
 
 Short-flow tasks skip this. The diff is the plan.

@@ -1,6 +1,6 @@
 {
   "name": "ocskills",
-  "description": "Engineering standards agents actually follow: five layer-specific practice skills for frontend, backend, database, security and git, plus a builder for your team's own playbook.",
+  "description": "Engineering standards agents actually follow: five layer-specific practice skills for frontend, backend, database, security and git, a builder for your team's own playbook, and an auditor for the app you already shipped.",
   "owner": {
     "name": "Omar Chouman",
     "url": "https://github.com/omarchouman"

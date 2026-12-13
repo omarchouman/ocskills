@@ -239,7 +239,7 @@ Admit a rule only if all three hold. This filter is what keeps the result worth 
    a rule the project wants, or a default to delete? Resolve every one before wiring it to CI,
    because a validator that is known to cry wolf gets disabled within a week.
 
-Also exclude: anything already obvious from the code, anything covered by the five general
+Also exclude: anything already obvious from the code, anything covered by the general
 practice skills unless this team deliberately differs from them, and anything nobody actually
 follows. An aspirational rule that is routinely violated teaches an agent that the playbook is
 decorative.
