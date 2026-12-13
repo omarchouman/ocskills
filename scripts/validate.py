@@ -84,9 +84,12 @@ for p in glob.glob("skills/*/SKILL.md"):
     sections[name] = {
         m.group(1) for m in re.finditer(r"^#{2,3} (\d+(?:\.\d+)?)\.? ", body, re.M)
     }
+# Any skill, not only the practice ones: a reference into remove-slop or
+# interface-craft strands exactly as silently as one into backend-practices.
+SKILL_REF = re.compile(r"`(%s)` §(\d+(?:\.\d+)?)" % "|".join(sorted(sections)))
 for p in markdown_files():
     text = io.open(p, encoding="utf-8").read()
-    for m in re.finditer(r"`([a-z-]+-practices)` §(\d+(?:\.\d+)?)", text):
+    for m in SKILL_REF.finditer(text):
         skill, sec = m.group(1), m.group(2)
         if skill not in sections:
             fail("%s references unknown skill `%s`" % (p, skill))
@@ -170,7 +173,7 @@ for p_ in markdown_files():
     for m in re.finditer(r"(?<!`)\u00a7(\d+(?:\.\d+)?)", text):
         # Skip refs qualified by a skill name; check 2 already covers those.
         start = max(0, m.start() - 40)
-        if re.search(r"`[a-z-]+-practices` $", text[start:m.start()]):
+        if re.search(r"`[a-z][a-z-]*` $", text[start:m.start()]):
             continue
         if m.group(1) not in own:
             fail("%s references \u00a7%s with no such section in that file"
