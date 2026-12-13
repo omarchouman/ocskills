@@ -82,7 +82,7 @@ Personal commands in `~/.claude/commands` are not namespaced, so a file there gi
 slash command. One script writes one per skill:
 
 ```bash
-./scripts/install-aliases.sh            # /oc-remove-slop, /oc-playbook, /oc-backend, ...
+./scripts/install-aliases.sh            # /oc-remove-slop, /oc-craft, /oc-backend, ...
 ./scripts/install-aliases.sh me         # /me-remove-slop, and so on
 ```
 

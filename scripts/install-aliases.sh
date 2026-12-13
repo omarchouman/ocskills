@@ -20,21 +20,45 @@ DEST="${CLAUDE_COMMANDS_DIR:-$HOME/.claude/commands}"
 
 mkdir -p "$DEST"
 
-# alias-suffix : skill : argument hint : description
-ENTRIES=(
-  "remove-slop:remove-slop:[path or url]:Audit an app that already exists for slop"
-  "playbook:playbook-builder:[repo path]:Build an engineering playbook for this repo"
-  "frontend:frontend-practices:[files or diff]:Apply or review against frontend practices"
-  "backend:backend-practices:[files or diff]:Apply or review against backend practices"
-  "database:database-practices:[files or diff]:Apply or review against database practices"
-  "security:security-practices:[files or diff]:Apply or review against security practices"
-  "git:git-practices:[files or diff]:Apply or review against git practices"
-)
+# Derived from skills/ rather than listed, because a hardcoded list goes stale the
+# first time a skill is added and nothing fails when it does. A -practices suffix is
+# dropped, and SHORT below renames the two that read better shortened.
+SKILLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../skills" && pwd)"
+
+short_name() {
+  case "$1" in
+    playbook-builder) echo "playbook" ;;
+    interface-craft)  echo "craft" ;;
+    *)                echo "${1%-practices}" ;;
+  esac
+}
+
+desc_for() {
+  case "$1" in
+    remove-slop)      echo "Audit an app that already exists for slop" ;;
+    interface-craft)  echo "Stop a screen looking machine-generated" ;;
+    playbook-builder) echo "Build an engineering playbook for this repo" ;;
+    *)                echo "Apply or review against ${1%-practices} practices" ;;
+  esac
+}
+
+hint_for() {
+  case "$1" in
+    remove-slop)      echo "[path or url]" ;;
+    interface-craft)  echo "[screen or file]" ;;
+    playbook-builder) echo "[repo path]" ;;
+    *)                echo "[files or diff]" ;;
+  esac
+}
 
 written=0
 skipped=0
-for entry in "${ENTRIES[@]}"; do
-  IFS=":" read -r suffix skill hint desc <<< "$entry"
+for dir in "$SKILLS_DIR"/*/; do
+  skill="$(basename "$dir")"
+  [ -f "$dir/SKILL.md" ] || continue
+  suffix="$(short_name "$skill")"
+  hint="$(hint_for "$skill")"
+  desc="$(desc_for "$skill")"
   file="$DEST/$PREFIX-$suffix.md"
 
   if [ -e "$file" ] && ! grep -q "ocskills-alias" "$file" 2>/dev/null; then
