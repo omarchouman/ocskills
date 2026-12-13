@@ -72,12 +72,26 @@ finding it could not measure is reported as unverified rather than as a defect.
 
 > /ocskills:remove-slop
 
-Plugin components are namespaced, so that is the full name. For a bare `/remove-slop`, add a
-one-line personal command:
+Plugin components are namespaced, so that is the full name, and the prefix cannot be dropped
+from inside a plugin.
+
+## Short names
+
+Personal commands in `~/.claude/commands` are not namespaced, so a file there gives you a bare
+slash command. One script writes one per skill:
 
 ```bash
-echo 'Use the remove-slop skill to audit this app.' > ~/.claude/commands/remove-slop.md
+./scripts/install-aliases.sh            # /oc-remove-slop, /oc-playbook, /oc-backend, ...
+./scripts/install-aliases.sh me         # /me-remove-slop, and so on
 ```
+
+The aliases are typing shortcuts and nothing else. Each sets `disable-model-invocation`, so
+Claude goes on choosing skills by their own descriptions, which is the mechanism that loads
+them at the right moment. An alias that competed with its own skill would be two routes to one
+place and one more thing to rank.
+
+Re-running overwrites the files it wrote and leaves anything else alone, so a command you edit
+yourself survives.
 
 ## Reviewing with these
 
