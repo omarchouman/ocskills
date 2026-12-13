@@ -44,8 +44,8 @@ When it is a judgment call, run the full flow.
 
 Full flow only. Produce a step-by-step plan and get it approved before editing anything. The
 cost of a wrong structural change here is a renumbering that strands cross-references across
-the other skills, which is tedious rather than dangerous, so the bar for this gate is "would I have
-to redo several files if this shape is wrong".
+the other skills, which is tedious rather than dangerous, so the bar for this gate is
+"would I have to redo several files if this shape is wrong".
 
 Short-flow tasks skip this. The diff is the plan.
 
