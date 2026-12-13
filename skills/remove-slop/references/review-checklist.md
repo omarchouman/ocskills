@@ -19,6 +19,8 @@ one would have had.
 - [ ] Nothing in the list is a proposal to rebuild
 - [ ] Public-product items dropped if this is an internal tool
 - [ ] Count of dropped unevidenced findings reported
+- [ ] The app was actually opened and looked at, or the report says it could not be
+- [ ] The scale was named, and a clean app was reported as clean rather than padded
 
 ## Pass 2: the app, before it ships
 

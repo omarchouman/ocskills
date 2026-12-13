@@ -49,6 +49,11 @@ rewrite has stopped being an audit.
   seconds, a broken flow, a page that cannot be shared, data exposed. "Not best practice" is
   not a cost, and anything you can only justify that way belongs in §11 rather than in the
   report.
+- **Open the app, do not only read it.** Run it, or load the deployed URL, and look at the
+  screens the audit is about. Loading states, layout at phone width, empty states and the
+  moment an error appears are properties of the running thing, and an audit conducted entirely
+  from source will describe an app nobody has seen. Where there is no way to run it, say so in
+  the report rather than letting the gap pass unmarked.
 - **Prefer the tool over the opinion.** Where a linter, a bundler analyzer, a query planner
   or a Lighthouse run can answer the question, run it and quote it. Your reading of the code
   is a hypothesis; the tool output is the finding.
@@ -73,6 +78,12 @@ Work out what the app is before judging it, and let the cheap deterministic pass
   Code, in other agents, and from a plain file. A procedure that assumes a tool it never
   checked for fails at the point where it was supposed to help. The inline path is not a
   degraded mode: it is the same passes in sequence.
+- **Scale the response to what you found, and name the scale.** Three findings on a
+  considered app is a short list worth fixing. Thirty across every category is a different
+  job, and planning it as a tidy-up wastes the pass. Where the app is genuinely in good
+  shape, say so plainly, offer two or three specific improvements, and stop. An audit that
+  manufactures findings to look thorough costs the reader their trust in the findings that
+  were real.
 - **Ask what the app is for before calling anything a defect.** An internal admin tool with
   four users does not need a sitemap, an OG image or a sub-second cold start, and flagging
   them wastes the one pass of attention you get. A public marketing page needs all three.
@@ -209,6 +220,11 @@ reason the whole thing reads as unfinished when several appear together.
   stock testimonials survive to production regularly, because they look like content.
 - **Check footer and navigation links resolve.** A dead link in a footer is not an oversight
   the visitor forgives: it is evidence that nothing on the page was checked.
+- **Hand the visual verdict to `interface-craft` rather than settling it here.** This
+  section catches the mechanical tells, an unchanged title or a default favicon, which are
+  facts. Whether the screen reads as generated is a judgment about spacing, color, type and
+  copy, and it has its own skill, its own audit list and its own method. Report what is
+  checkable, then say the craft pass is available.
 - **Check the console is clean on the main flows.** Leftover logs leak internals and bury the
   errors that matter under noise nobody reads any more.
 
