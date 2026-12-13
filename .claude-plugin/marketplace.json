@@ -9,7 +9,7 @@
     {
       "name": "ocskills",
       "source": "./",
-      "description": "Language-agnostic engineering standards as triggered skills: frontend, backend, database, security and git.",
+      "description": "Engineering standards as triggered skills, a builder for your team's own playbook, an auditor for the app you shipped, and a craft pass for screens that look generated.",
       "category": "engineering"
     }
   ]

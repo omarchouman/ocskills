@@ -198,6 +198,45 @@ for p_ in markdown_files():
             fail("%s links #%s with no matching heading" % (p_, m.group(1)))
 done()
 
+# 10. A plugin version pins the installed copy, so a skill change that ships without a
+#     version bump reaches nobody: `plugin update` reports "already at the latest version"
+#     and is right. This cost a real session once, with an alias pointing at a skill the
+#     installed plugin did not have.
+fail, done = check("skill changes come with a version bump")
+
+
+def _version_at(ref):
+    try:
+        blob = subprocess.check_output(
+            ["git", "show", "%s:.claude-plugin/plugin.json" % ref],
+            stderr=subprocess.DEVNULL).decode("utf-8")
+        return json.loads(blob).get("version")
+    except (subprocess.CalledProcessError, OSError, ValueError):
+        return None
+
+
+try:
+    parents = subprocess.check_output(
+        ["git", "rev-list", "--parents", "-n", "1", "HEAD"],
+        stderr=subprocess.DEVNULL).decode("utf-8").split()
+except (subprocess.CalledProcessError, OSError):
+    parents = []
+
+# Only a plain commit with one parent. A merge legitimately carries other people's
+# skill changes, and the root commit has nothing to compare against.
+if len(parents) == 2:
+    changed = subprocess.check_output(
+        ["git", "diff", "--name-only", "HEAD~1", "HEAD"],
+        stderr=subprocess.DEVNULL).decode("utf-8").split()
+    touched = [f for f in changed if f.startswith("skills/")]
+    if touched:
+        before, after = _version_at("HEAD~1"), _version_at("HEAD")
+        if before is not None and before == after:
+            fail("HEAD changes %d file(s) under skills/ but leaves version at %s"
+                 % (len(touched), after))
+            fail("installers are pinned to a version, so bump it or amend this commit")
+done()
+
 # 9. No agent attribution anywhere in history. Rewriting history to remove one is
 #    expensive, so catching it before it spreads is the whole point.
 fail, done = check("no agent attribution in commit messages")
