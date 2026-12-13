@@ -68,7 +68,7 @@ Then **declare the dependency once, at the top**, rather than at every reference
 ```markdown
 ## Expected tooling
 
-General practice comes from the `agents-playbook` plugin: `/plugin install agents-playbook`.
+General practice comes from the `ocskills` plugin: `/plugin install ocskills`.
 If a referenced skill is not in your available skills, say so once and carry on. Every rule
 below stands without it; what you lose is the reasoning behind the pointer, not the rule.
 ```

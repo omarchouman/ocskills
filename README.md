@@ -11,8 +11,8 @@ legitimately does not.
 ## Install
 
 ```
-/plugin marketplace add omarchouman/agents-playbook
-/plugin install agents-playbook
+/plugin marketplace add omarchouman/ocskills
+/plugin install ocskills
 ```
 
 Nothing else to configure. Each skill declares when it applies and loads itself.
@@ -70,7 +70,7 @@ read-only passes over payload, data access, client behaviour and exposure, and r
 list where every finding carries the command output or the file and line that proves it. A
 finding it could not measure is reported as unverified rather than as a defect.
 
-> /agents-playbook:remove-slop
+> /ocskills:remove-slop
 
 Plugin components are namespaced, so that is the full name. For a bare `/remove-slop`, add a
 one-line personal command:
@@ -96,18 +96,18 @@ For **Codex, Cursor, or any agent that reads a project file**, point at the skil
 `AGENTS.md` or equivalent:
 
 ```markdown
-- UI work → agents-playbook/skills/frontend-practices/SKILL.md
-- API work → agents-playbook/skills/backend-practices/SKILL.md
-- Schema, query or migration work → agents-playbook/skills/database-practices/SKILL.md
-- Auth, user input, secrets or PII → agents-playbook/skills/security-practices/SKILL.md
-- Before any commit or pull request → agents-playbook/skills/git-practices/SKILL.md
-- Auditing an app that already exists → agents-playbook/skills/remove-slop/SKILL.md
+- UI work → ocskills/skills/frontend-practices/SKILL.md
+- API work → ocskills/skills/backend-practices/SKILL.md
+- Schema, query or migration work → ocskills/skills/database-practices/SKILL.md
+- Auth, user input, secrets or PII → ocskills/skills/security-practices/SKILL.md
+- Before any commit or pull request → ocskills/skills/git-practices/SKILL.md
+- Auditing an app that already exists → ocskills/skills/remove-slop/SKILL.md
 ```
 
 Or vendor the whole thing:
 
 ```bash
-git submodule add https://github.com/omarchouman/agents-playbook.git docs/playbook
+git submodule add https://github.com/omarchouman/ocskills.git docs/playbook
 ```
 
 Prefer this over a `CLAUDE.md` import of all six: imports load every session whether relevant or

@@ -1,13 +1,13 @@
 {
-  "name": "agents-playbook",
+  "name": "ocskills",
   "version": "1.0.0",
   "description": "Language-agnostic engineering standards as triggered skills (frontend, backend, database, security, git), a builder that turns your team's own conventions into a playbook agents will actually follow, and an auditor that finds what is already wrong with an app you shipped.",
   "author": {
     "name": "Omar Chouman",
     "url": "https://github.com/omarchouman"
   },
-  "homepage": "https://github.com/omarchouman/agents-playbook",
-  "repository": "https://github.com/omarchouman/agents-playbook",
+  "homepage": "https://github.com/omarchouman/ocskills",
+  "repository": "https://github.com/omarchouman/ocskills",
   "license": "MIT",
   "keywords": [
     "engineering",

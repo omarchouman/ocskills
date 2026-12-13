@@ -8,7 +8,7 @@ description: >-
   nobody opened. Use this whenever the user asks to clean up, polish, audit, harden, speed up or
   ship an app, says it feels slow, janky, cheap, unfinished or AI-generated, asks what is wrong
   with it, or asks whether it is ready to launch, and use it when they invoke it directly as
-  /agents-playbook:remove-slop. Read references/measurement.md before claiming any performance
+  /ocskills:remove-slop. Read references/measurement.md before claiming any performance
   finding, references/probes.md when delegating passes to subagents,
   references/slop-catalogue.md for the complete item list with the check for each, and
   references/review-checklist.md for the pre-ship pass.
