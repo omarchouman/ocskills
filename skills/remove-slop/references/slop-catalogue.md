@@ -22,7 +22,7 @@ Confirmed items here outrank everything else in the report.
 | Source maps served publicly | Request the `.map` URL | Original source readable | any |
 | Wildcard CORS with credentials | `curl -I` with an `Origin` header | Every origin becomes trusted | any |
 | `.env` committed | Search the history, not the tree | Secrets in every clone | any |
-| Endpoint with no authorization check | Call it without a session | Object-level access, see `security-practices` §3 | any |
+| Endpoint with no authorization check | Call it without a session | Object-level access, see `security-check` §3 | any |
 
 ## Speed you can measure
 
@@ -68,7 +68,7 @@ Confirmed items here outrank everything else in the report.
 | JPEG or PNG where WebP or AVIF fits | List images over 100KB | Several times the bytes for the same picture | any |
 | Image far larger than its slot | Compare intrinsic size to rendered size | The browser pays for pixels nobody sees | any |
 | No CDN for static files | Check the asset host | Every visitor fetches from one region | public |
-| Unused dependencies | `npx depcheck` | Larger installs, wider vulnerability surface, see `security-practices` §9 | any |
+| Unused dependencies | `npx depcheck` | Larger installs, wider vulnerability surface, see `security-check` §9 | any |
 
 ## Template tells
 

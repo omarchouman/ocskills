@@ -113,7 +113,7 @@ CREATE UNIQUE INDEX ON subscriptions (account_id) WHERE status = 'active';
   stop accumulating, and turns expiry into application logic that someone will forget.
   A key-value store with a native TTL expresses "valid for fifteen minutes" directly and
   disposes of the data itself. Keep in the table only what you must query, join, or report
-  on. (Tokens still need hashing at rest wherever they live: see `security-practices` §2.2.)
+  on. (Tokens still need hashing at rest wherever they live: see `security-check` §2.2.)
 - **Use `JSONB` for genuinely schemaless data**: third-party payloads, user-defined fields,
   event bodies. Do **not** use it to avoid writing a migration: you lose type checking,
   constraints, and query planning, and you will end up validating in five places.
@@ -137,7 +137,7 @@ Pick one convention per repo and never mix:
   unique constraints must become partial (`… WHERE deleted_at IS NULL`). Missing that filter
   in one query is the classic soft-delete leak.
 - **Hard-delete transient, high-volume, or legally-must-be-erased data.** Retention and
-  erasure obligations (GDPR "right to erasure") override convenience; see `security-practices` §8.
+  erasure obligations (GDPR "right to erasure") override convenience; see `security-check` §8.
 - **Consider an archive table** rather than either, when history matters but volume doesn't
   belong in the hot table.
 
@@ -194,7 +194,7 @@ sequential scan on a large table in a hot query is the finding you're looking fo
 
 - **Always use parameterized queries.** Never build SQL by string concatenation with user
   input. This is SQL injection, the highest-impact and most preventable vulnerability in
-  this document. See `security-practices` §4.2. When a table or column name must be dynamic,
+  this document. See `security-check` §4.2. When a table or column name must be dynamic,
   allow-list it against a fixed set; parameters cannot bind identifiers.
 - **Never `SELECT *` in application code.** It breaks when columns are added, transfers data
   you don't need, prevents covering-index-only scans, and hides the fact that you're pulling
@@ -460,7 +460,7 @@ what production's schema is.
   that drops columns, a "sync" that deletes rows absent from the source, and any bulk delete
   driven by a filter that could match everything if a parameter comes through empty.
 - **Seed and anonymize.** Development data comes from a generator or a scrubbed dump, never
-  a raw production copy containing real personal data. See `security-practices` §8.
+  a raw production copy containing real personal data. See `security-check` §8.
 
 ---
 

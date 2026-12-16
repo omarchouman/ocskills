@@ -1,25 +1,194 @@
 ---
-name: security-practices
+name: security-check
 description: >-
-  Defensive security standards: authentication and sessions, object-level authorization and
-  multi-tenant scoping, the injection classes (SQL, XSS, command, path, template,
-  deserialization, SSRF), file uploads, secrets handling, transport and browser headers, logging
-  and audit, data protection and supply chain. Use this whenever the user touches auth,
-  permissions, user input, uploads, secrets, tokens, PII or dependencies, and whenever reviewing
-  code for vulnerabilities. Use it even when security is never mentioned, because the
-  highest-impact bugs - a missing object-level ownership check, persisting the raw request body
-  - arrive inside ordinary feature work. Read references/review-checklist.md for a review pass.
+  Attacks an application that already exists to find security problems, rates each one high,
+  medium or low against how that app is really used, fixes only the ones the user chooses, and
+  writes a report branded for the app carrying what was tested, what was found and what was
+  not. It is also the defensive standard it audits against: authentication and sessions,
+  object-level authorization and multi-tenant scoping, the injection classes (SQL, XSS,
+  command, path, template, deserialization, SSRF), file uploads, secrets handling, transport
+  and browser headers, logging and audit, data protection and supply chain. Use it whenever
+  the user asks to attack, audit, pen test, harden or security review an app, asks whether
+  anyone can get in or whether it is safe to launch, and whenever they touch auth,
+  permissions, user input, uploads, secrets, tokens, PII or dependencies, even when security
+  is never mentioned, because the highest-impact bugs (a missing object-level ownership
+  check, persisting the raw request body) arrive inside ordinary feature work. Read
+  references/attack-passes.md before running or delegating a pass, references/rating.md
+  before rating anything, references/report-template.md when writing the report, and
+  references/review-checklist.md for a review pass over a diff.
 ---
 
-# Security Practices
+# Security Check
 
-Applies to any application handling user data, credentials, money, or third-party
-integrations, in any language or framework. This is defensive guidance: how to build
-software that resists attack, not how to attack.
+Two things in one file, deliberately. Sections 1 to 11 are the defensive standard: how to
+build software that resists attack. Everything above them is the audit: how to attack an
+application that already exists, prove what you find, rate it, and fix what the owner chooses.
 
-**Read this before:** touching authentication or authorization, handling any user-supplied
-input, storing or transmitting sensitive data, adding a dependency, or writing anything
-that renders, executes, deserializes, or forwards data you didn't create.
+They belong together because they are one body of knowledge read from two ends. An auditor
+needs the standard to know what to try and what a fix has to achieve, and someone writing an
+endpoint needs the same rules at the moment they write it. Kept apart they would be two
+copies of one catalogue, and the copies would drift.
+
+The numbering of sections 1 to 11 is stable on purpose. Other skills in this plugin cite it
+by section, so renumbering strands those references silently; add a subsection rather than
+resequencing.
+
+**Read this before:** attacking, auditing or pen testing an app, answering "can anyone get
+in" or "is this safe to launch", and before touching authentication or authorization,
+handling any user-supplied input, storing or transmitting sensitive data, adding a
+dependency, or writing anything that renders, executes, deserializes or forwards data you
+did not create.
+
+**Not for:** attacking anything the user does not own, and not for writing new features. An
+audit that becomes a rewrite has stopped being an audit.
+
+---
+
+## Rules of engagement
+
+Settle these before the first request leaves. They are first in the file because every one
+of them is cheaper to honour than to repair.
+
+- **Attack only what the user owns, or holds written authorization to test.** The trigger is
+  any target that is not the working tree: a URL, a hostname, an IP, a staging environment
+  belonging to a client. Ask who owns it and get an explicit yes before probing. Unauthorized
+  testing is a criminal offence in most jurisdictions regardless of intent, a scan is
+  testing, and "I was only checking" has never been a defence. Where the answer is anything
+  other than the user owning it or producing authorization, stop and say exactly why.
+- **Default to a local instance.** Run the app on the user's own machine and point every
+  probe there. A local target removes the authorization question, removes the blast radius,
+  and lets you attack destructively enough to actually learn something.
+- **Never test against production, real users, real money or the project's real
+  credentials.** Third-party services go in sandbox mode with test keys. A successful attack
+  on production is an incident even when you caused it on purpose, and it gets handled, and
+  disclosed, as one.
+- **Ask per probe before anything destructive.** Deleting records, mass mutation, locking
+  accounts, exhausting a quota or rate limit, and anything that sends a real email, SMS or
+  payment. Try the read-only equivalent first: reading another tenant's record proves the
+  same authorization bug as deleting it.
+- **Stop at proof, not at impact.** One record belonging to another tenant proves the
+  finding. Pulling the whole table adds nothing to the report and turns the test itself into
+  the breach you were hired to prevent.
+- **Say what you could not reach.** No credentials for the staging environment, no way to run
+  the app, a payment provider with no sandbox: each of these is a line in "Not tested" rather
+  than a gap the report quietly leaves the reader to discover.
+
+## How a check runs
+
+Three parts, with the user's decision in the middle. Fixing is their call, because a long
+list of hardening work costs real building time and protects little, so only the high and
+medium findings come with a recommendation to act.
+
+1. **Find.** Recon, then the passes. Findings get written down and proved. Nothing is fixed.
+2. **Report and choose.** You rate, deduplicate and report. The user picks what to fix.
+3. **Close.** The chosen fixes are made, each verified by the probe that proved the finding,
+   and the report is brought up to date.
+
+The report is the state. Write it to `docs/security/report.md`, with the branded copy beside
+it at `docs/security/report.html` and any reproduction scripts under `docs/security/repro/`.
+Where the repository already has a documentation convention, follow that instead and say
+where you put it.
+
+**Which part to do.** Read the first four lines of `docs/security/report.md` if it exists,
+then take the first case that matches:
+
+| State | Do this |
+|---|---|
+| No report | Part 1, over the whole app |
+| `Awaiting your choice` names findings | Part 2, from "Ask what to fix" |
+| `Waiting for fixes` names findings, and some are unfixed | Make them, then part 3 |
+| A report with nothing pending | Compare `Covers commit` to `HEAD`. Where commits have landed since, part 1 over just the areas they touched. Where none have, say the report is current |
+
+Without git, ask which areas were built since the date on the report and check those.
+
+## Finding and proving
+
+- **Run [scripts/recon.py](scripts/recon.py) first and read it before anything else.** It is
+  deterministic and finishes in seconds, and it answers what every later pass would otherwise
+  rediscover: the stack, the routes, which of them mutate state, where secrets would live.
+  It also settles the mechanical findings outright, so no agent spends a turn deciding
+  whether `DEBUG` is on or whether a lockfile is committed.
+- **Every finding carries evidence, and the evidence carries a tier.** `proved` means a
+  request you sent produced a result that should have been impossible, and the finding
+  records the request and the response. `read-the-code` means you read the code and believe
+  it, and no request confirmed it. Both are worth reporting; conflating them is what makes an
+  audit unfalsifiable.
+- **A high finding needs `proved`.** Where you believe something is critical but could not
+  reproduce it, report it as medium and say in one line what stopped you. This single rule is
+  the difference between an attack and a code review wearing the word "attack", because a
+  grep for `find(id)` produces dozens of candidates and only a request tells you which of
+  them the router actually exposes.
+- **Leave the proof behind in the repository.** A failing test, marked as an expected failure
+  so the project's check command still passes, is the best form: it names the bug, survives
+  the handover, and gives the fix an exact definition of done. Where the project has no test
+  runner, save the reproduction as a script under `docs/security/repro/` with the command and
+  its real output, and say in the report that the weaker form was used and why.
+- **Reviewers find and fix nothing.** A pass that fixes as it goes produces a report nobody
+  can check and a diff nobody chose. The separation is what makes part 2 a real decision.
+- **Run the passes from [references/attack-passes.md](references/attack-passes.md).** Each
+  pass is self-contained so it can go to a subagent, carrying its own rating rules, because a
+  cold agent rates against whatever it imagines otherwise. Delegate when the codebase is
+  large enough that a pass means reading dozens of files and only the conclusion matters, and
+  check that a subagent tool exists rather than assuming one. Running the same passes inline
+  in the same order is not a degraded mode.
+- **Ask two questions before rating anything.** What here would hurt most if a stranger read
+  or changed it, and who would want to misuse this app. Say why you are asking: effort goes
+  where the damage would be worst, and every rating is made against those answers rather than
+  against a generic severity table.
+
+## Rating a finding
+
+The definitions, and the block to paste verbatim into each pass brief, are in
+[references/rating.md](references/rating.md). The three levels, in short:
+
+- **High.** Someone who should not be able to can reach money, private data or another
+  person's account, and needs nothing special to do it.
+- **Medium.** Real damage, but only behind a condition: a setting left wrong, an account the
+  attacker must already hold, exact timing, or a second mistake.
+- **Low.** Hardening. Nothing was found that does harm in this app.
+
+- **Every finding states what the attacker gains.** A good practice that was skipped, with
+  nothing gained by skipping it, is low at most. Where you cannot say what goes wrong, it is
+  not a finding: it is a note, or it is nothing.
+- **Never lower a rating to shorten the list, and never raise one to look thorough.** Both
+  cost the reader their trust in the findings that were real, which is the only thing the
+  report has.
+- **Rate once, across all passes.** The same bug found by two passes is one finding. A pass
+  rated it in isolation; you see all of them, so the ratings have to agree with each other
+  before the report goes out.
+
+## The report
+
+Write it from [references/report-template.md](references/report-template.md).
+
+- **Brand it for the app being audited.** `recon.py --brand` reads the product name, the
+  logo and the primary colour out of the codebase (`package.json`, the manifest, the Tailwind
+  or CSS custom properties, the favicon). A report that carries the app's own name and mark
+  gets read by the people who have to act on it, and gets forwarded to the ones who pay for
+  the fix. Where nothing can be detected, ask for the name and use plain defaults rather than
+  inventing a brand.
+- **Never call the app secure.** Say what was tested, what was found and what was not tested.
+  A check lowers risk; it does not replace a professional review for an app handling money or
+  sensitive data, and the report says so once, plainly.
+- **"Not tested" is a required section, not an apology.** It is how the reader knows the
+  difference between an area that held and an area nobody opened.
+
+## Choosing and verifying fixes
+
+- **Put the decision in one message, then wait.** Counts at each level and where the report
+  is, then the high and medium findings as a numbered list with one line each on what could
+  happen and what it takes, then the low ones by number and title only. Say what you will do
+  unless told otherwise: fix every high and medium, and none of the low.
+- **A declined high finding is recorded, not argued.** Say once, in one line, what stays
+  possible, mark it declined in the report so the next check does not rediscover it as new,
+  and move on. It is the owner's risk to carry.
+- **A fix is not done until the probe that proved the finding fails.** Re-run it, remove the
+  expected-failure mark, and show that the suite passes for the right reason. A fix verified
+  only by reading the diff is a fix nobody tested, which is how a finding comes back in the
+  next check with the same number.
+- **Cite the section, do not restate it.** Each fix points at its rule below, as
+  `` `security-check` §3 ``, so the reasoning lives in one place and a changed rule changes
+  once.
 
 ---
 

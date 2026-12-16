@@ -45,7 +45,7 @@ Say so rather than building something nobody needs:
   small repo arriving at §5 with a dozen rules should put all of them in `CLAUDE.md` and stop.
 - **The user wants one specific thing fixed now.** Fix it. A playbook is for recurring decisions.
 - **Generic best practices with nothing team-specific.** Point them at the `frontend-practices`,
-  `backend-practices`, `database-practices`, `security-practices` and `git-practices` skills,
+  `backend-practices`, `database-practices`, `security-check` and `git-practices` skills,
   which already cover the general case. This skill is for what makes *their* repo different.
 
 ## The process
@@ -363,7 +363,7 @@ becomes "no flow".
 ### Referencing general practice skills
 
 A playbook sits alongside whatever general standards are already available, including the
-`frontend-practices`, `backend-practices`, `database-practices`, `security-practices` and
+`frontend-practices`, `backend-practices`, `database-practices`, `security-check` and
 `git-practices` skills in this plugin. The obvious approach, pointing at them everywhere, is
 wrong: each already carries a description saying when it applies, and that description is what
 loads it. Reference one only where the playbook changes what would otherwise happen, and write

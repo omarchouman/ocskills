@@ -110,7 +110,7 @@ row-level rules behind it; endpoints that trigger generation, email or payment w
 limit; stack traces or framework error pages shown to users; debug mode on; source maps
 served in production; wildcard CORS with credentials; and any .env file in the git history.
 
-If `security-practices` is available, review against it.
+If `security-check` is available, review against it.
 
 Return findings in the schema in skills/remove-slop/references/probes.md. Quote the file and
 line or the command output. Anything confirmed here is a blocker, so do not report it unless

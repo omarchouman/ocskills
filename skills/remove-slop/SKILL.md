@@ -98,24 +98,24 @@ else is found.
 - **Look for credentials in anything the browser downloads.** Grep the built bundle, not the
   source, because a key read from an environment variable at build time is inlined into the
   output and no longer looks like a secret in the repo. A key in the bundle is published to
-  everyone who loads the page. See `security-practices` §5.
+  everyone who loads the page. See `security-check` §5.
 - **Check that a hosted database key is backed by row-level rules.** A public anon key is
   designed to be shipped, which means the access rules are the only thing standing between a
   visitor and the whole table. The key being public is expected; the table being readable is
-  the bug. See `security-practices` §3.
+  the bug. See `security-check` §3.
 - **Flag any endpoint that triggers generation, email or payment and has no rate limit.** The
   cost is unbounded and it is someone else's to trigger: one script turns an AI endpoint into
   a bill. Return 429 with a retry hint, per `backend-practices` §2.2.
 - **Check whether errors reach the user as stack traces.** A stack trace tells an attacker
   the framework, the file layout and often the query, and it tells the user nothing they can
-  act on. See `security-practices` §7, and give the user a next step instead, per
+  act on. See `security-check` §7, and give the user a next step instead, per
   `backend-practices` §4.1.
 - **Confirm debug mode is off and source maps are not served in production.** Both are
   defaults in development and both survive a deploy unnoticed, because nothing visibly breaks
   when they ship.
 - **Check CORS is not set to a wildcard with credentials.** It is the configuration people
   reach for when a request fails and the error mentions CORS, and it turns every other origin
-  into a trusted one. See `security-practices` §6.
+  into a trusted one. See `security-check` §6.
 - **Confirm no `.env` file is committed.** Check the history, not just the working tree: a
   secret removed in a later commit is still in the clone. See `git-practices` §6.
 
@@ -202,7 +202,7 @@ and still feel broken.
 - **Set cache headers on static files and serve them from a CDN.** Content-addressed assets
   can be cached indefinitely; without the header the browser re-fetches them on every visit.
 - **Remove unused dependencies.** They inflate installs, widen the vulnerability surface and
-  mislead the next reader about what the app uses. See `security-practices` §9.
+  mislead the next reader about what the app uses. See `security-check` §9.
 
 ## 7. The template tells
 

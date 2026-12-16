@@ -57,6 +57,17 @@ def _strip_code(text):
     return re.sub(r"`[^`\n]*`", "", text)
 
 
+def _strip_fences(text):
+    """Remove fenced blocks only, keeping inline code.
+
+    Check 7 needs this rather than _strip_code: a section number inside a fence is part of
+    a documented format, but inline code is what marks a reference as pointing at another
+    skill, and removing it makes every qualified reference look bare.
+    """
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    return re.sub(r"~~~.*?~~~", "", text, flags=re.S)
+
+
 def markdown_files():
     return sorted(
         p for p in glob.glob("**/*.md", recursive=True)
@@ -162,12 +173,27 @@ for p in markdown_files():
             fail("%s links %s which does not exist" % (p, target))
 done()
 
-# 7. A section reference inside a file must point at a heading in that same file.
-#    Renumbering sections is routine and silently strands these.
+# 7. A section reference inside a file must point at a heading in that same file, or, for a
+#    reference file with no numbered headings of its own, in the SKILL.md it belongs to.
+#    Renumbering sections is routine and silently strands these. The fallback exists because
+#    a reference file naturally cites its own skill: without it, every such file was skipped
+#    outright and a typo in one could never fail.
 fail, done = check("internal section references resolve within their own file")
+skill_sections = {}
+for p_ in glob.glob("skills/*/SKILL.md"):
+    skill_sections[p_.split(os.sep)[1]] = {
+        m.group(1) for m in re.finditer(
+            r"^#{2,3} (\d+(?:\.\d+)?)\.? ", io.open(p_, encoding="utf-8").read(), re.M)
+    }
 for p_ in markdown_files():
-    text = io.open(p_, encoding="utf-8").read()
+    # A section number inside a fenced block is part of a format being documented, not a
+    # reference to follow. Checks 6 and 8 already strip code for the same reason.
+    text = _strip_fences(io.open(p_, encoding="utf-8").read())
     own = {m.group(1) for m in re.finditer(r"^#{2,3} (\d+(?:\.\d+)?)\.? ", text, re.M)}
+    if not own:
+        parts = p_.split(os.sep)
+        if len(parts) > 2 and parts[0] == "skills" and parts[1] in skill_sections:
+            own = skill_sections[parts[1]]
     if not own:
         continue
     for m in re.finditer(r"(?<!`)\u00a7(\d+(?:\.\d+)?)", text):

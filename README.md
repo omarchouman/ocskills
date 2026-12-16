@@ -1,4 +1,4 @@
-# Agents Playbook
+# ocskills
 
 Engineering standards packaged as Claude Code skills, so they load when the work calls for them
 instead of sitting in every session's context.
@@ -24,15 +24,16 @@ Nothing else to configure. Each skill declares when it applies and loads itself.
 | `frontend-practices` | Components, pages, forms, styling, client state | Component boundaries, state placement, effect cleanup, the four async states, forms, accessibility, performance, layout shift, design tokens |
 | `backend-practices` | Endpoints, services, handlers, jobs, queues | API contracts and HTTP semantics, boundary validation, error contracts, layering, transactions, idempotency, resilient calls, background work, caching, observability |
 | `database-practices` | Migrations, schema, queries, indexes | Types and constraints, indexing, query performance, keyset pagination, lost-update prevention, zero-downtime migrations, backfills, destructive changes |
-| `security-practices` | Auth, permissions, user input, uploads, secrets, PII | AuthN and sessions, object-level authorization, the injection classes, SSRF, uploads, secrets, headers, audit logging, data protection, supply chain |
+| `security-check` | Auth, permissions, input, uploads, secrets, PII, and "attack this", "pen test it", "can anyone get in" | Both halves: the defensive standard (authN and sessions, object-level authorization, the injection classes, SSRF, uploads, secrets, headers, audit logging, data protection, supply chain) and the audit that attacks an app against it, proves what it finds, rates it high, medium or low, and reports it branded for the app |
 | `git-practices` | Commits, messages, branches, pull requests, rebases | Atomic commits, message form, branching models, history rewriting, merge strategy, force-push safety, PR size and review, repo hygiene, recovery, protection |
 | `playbook-builder` | "Codify how we work", "write our standards" | Builds a `CLAUDE.md` for **your** repo as an ordered gate pipeline, from tracked issue to closed loop, plus the standards behind it |
 | `interface-craft` | "Looks AI-generated", "polish this screen" | Turns a generated-looking UI into a designed one: the tells, then a direction from the product, then spacing, color, type, copy, layout, detail and motion |
 | `remove-slop` | "Audit this", "why is it slow", "is it ready to ship" | Audits an app that already exists: measured performance, payload, missing states, default templates, absent 404 and meta tags, keys in the bundle, mobile |
 
-The first five are general practice, applied while code is written. `playbook-builder` is the
-one that makes this yours. `remove-slop` and `interface-craft` are the two that run backwards, over something that
-already exists: one audits what it does, the other how it looks.
+The practice skills apply while code is written. `playbook-builder` is the one that makes
+this yours. `remove-slop`, `interface-craft` and the audit half of `security-check` run
+backwards, over something that already exists: what it does, how it looks, and whether it
+holds up to someone trying to get in.
 
 ## Two things this gives you
 
@@ -114,7 +115,7 @@ For **Codex, Cursor, or any agent that reads a project file**, point at the skil
 - UI work → ocskills/skills/frontend-practices/SKILL.md
 - API work → ocskills/skills/backend-practices/SKILL.md
 - Schema, query or migration work → ocskills/skills/database-practices/SKILL.md
-- Auth, user input, secrets or PII → ocskills/skills/security-practices/SKILL.md
+- Auth, user input, secrets, PII, or attacking an app → ocskills/skills/security-check/SKILL.md
 - Before any commit or pull request → ocskills/skills/git-practices/SKILL.md
 - Auditing an app that already exists → ocskills/skills/remove-slop/SKILL.md
 - Polishing a screen that looks generated → ocskills/skills/interface-craft/SKILL.md

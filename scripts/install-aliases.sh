@@ -29,6 +29,7 @@ short_name() {
   case "$1" in
     playbook-builder) echo "playbook" ;;
     interface-craft)  echo "craft" ;;
+    security-check)   echo "security" ;;
     *)                echo "${1%-practices}" ;;
   esac
 }
@@ -36,6 +37,7 @@ short_name() {
 desc_for() {
   case "$1" in
     remove-slop)      echo "Audit an app that already exists for slop" ;;
+    security-check)   echo "Attack this app and report what holds and what does not" ;;
     interface-craft)  echo "Stop a screen looking machine-generated" ;;
     playbook-builder) echo "Build an engineering playbook for this repo" ;;
     *)                echo "Apply or review against ${1%-practices} practices" ;;
@@ -45,6 +47,7 @@ desc_for() {
 hint_for() {
   case "$1" in
     remove-slop)      echo "[path or url]" ;;
+    security-check)   echo "[path or local url]" ;;
     interface-craft)  echo "[screen or file]" ;;
     playbook-builder) echo "[repo path]" ;;
     *)                echo "[files or diff]" ;;

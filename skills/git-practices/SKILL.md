@@ -233,13 +233,13 @@ collapses into one. If your team invests in commit hygiene, squashing throws tha
   committed file changes nothing; you also need `git rm --cached`.
 - **Commit lockfiles for applications** (`package-lock.json`, `poetry.lock`, `Cargo.lock`,
   `go.sum`). They are what make a build reproducible. Libraries usually do not commit them.
-  See `security-practices` §9.
+  See `security-check` §9.
 - **Commit an example environment file** (`.env.example`) with every required key present
   and every value a placeholder. Never commit the real one.
 - **Never commit secrets.** Not keys, tokens, certificates, connection strings, or
   credentials, not even briefly, not even in a branch you plan to delete. **A secret that
   reaches a remote is compromised and must be rotated**, because removing it from history
-  does not remove it from clones, forks, PR views, or CI caches. See `security-practices` §5.
+  does not remove it from clones, forks, PR views, or CI caches. See `security-check` §5.
 - **Run secret scanning as a pre-commit hook and in CI.** Catching a key before it is pushed
   costs seconds; catching it afterwards costs a rotation.
 - **Keep large binaries out.** Git stores every version of every binary forever, and a
@@ -315,7 +315,7 @@ Rules that are enforced hold; rules that are merely documented decay.
 - **Consider signed commits** (GPG, SSH, or gitsign) where supply-chain provenance matters,
   and require them on protected branches if you adopt them.
 - **Pin third-party CI actions by commit SHA**, not by tag: tags are mutable, and a
-  compromised action runs with your pipeline's credentials. See `security-practices` §9.
+  compromised action runs with your pipeline's credentials. See `security-check` §9.
 
 ---
 

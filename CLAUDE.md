@@ -157,10 +157,10 @@ The house style, which is the reason these skills get followed rather than skimm
   or state the exception in the rule itself. Rules that collapse on first contact are what make
   readers distrust the whole document.
 - **Keep a rule where its trigger lives, even when that means repeating a cross-reference.**
-  Validation appears in both `backend-practices` and `security-practices` because someone
+  Validation appears in both `backend-practices` and `security-check` because someone
   writing an endpoint and someone auditing for injection both need it at the moment they are
   working. Overlap at the seams is deliberate.
-- **Cross-reference by skill name and section**, as `` `security-practices` §4.2 ``. The
+- **Cross-reference by skill name and section**, as `` `security-check` §4.2 ``. The
   validator checks these resolve, so a section renumbering that breaks one fails the build.
 - **When a rule changes, update that skill's `references/review-checklist.md` to match.** The
   checklist is the condensed form of the rules, so a rule without its checklist item is a half
@@ -191,10 +191,17 @@ Things that look like the repo ignoring its own skills, and are not.
   stops one person's mistake reaching everyone. Here protection would only block the solo
   push-freely workflow above while protecting nobody. Revisit the moment a second committer
   appears, which is also when the rule starts paying for itself.
-- **Skills exceed the 500-line guidance in places.** `backend-practices` is around 550. The
-  guidance exists so a skill does not crowd out the task, and splitting a coherent set of rules
-  into two files to satisfy a line count would cost more in navigation than it saves in context.
-  The review checklists are already extracted, which is the split that pays.
+- **Skills exceed the 500-line guidance in places.** `backend-practices` and `security-check`
+  are the longest, and no count is quoted here because the last three stale facts in this repo
+  were all hardcoded counts. The guidance exists so a skill does not crowd out the task, and
+  splitting a coherent set of rules into two files to satisfy a line count would cost more in
+  navigation than it saves in context. The review checklists are already extracted, which is
+  the split that pays.
+- **`security-check` carries both a standard and a procedure in one file.** The audit above
+  its numbered sections cites them constantly, and the sections are what tell an auditor what
+  a fix has to achieve. Split, an audit would load two files to do one job and the catalogue
+  would exist twice, which is how the two copies start to disagree. Its length is the cost of
+  that, and it is the right trade here.
 
 ## Verifying
 

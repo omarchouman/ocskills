@@ -26,7 +26,7 @@ process boundary.
 1. **The API contract is the product.** Internals can be rewritten; a contract you have
    published cannot. Design it before you implement it, and change it only additively.
 2. **Never trust the caller.** Not the browser, not the mobile app, not the other
-   microservice. Validate and authorize at every entry point. See the `security-practices` skill.
+   microservice. Validate and authorize at every entry point. See the `security-check` skill.
 3. **The network fails, and it fails partially.** Every remote call can hang, time out,
    return garbage, or succeed after you gave up. Design for that, not for the happy path.
 4. **Make operations safe to repeat.** Retries are a fact of distributed systems.
@@ -255,7 +255,7 @@ Return one machine-readable shape for every error in the service:
 ### 4.2 Rules
 
 - **Never leak internals**: no stack traces, SQL, file paths, dependency names, or internal
-  hostnames in a response. Log them; return a code and a request id. See `security-practices` §7.
+  hostnames in a response. Log them; return a code and a request id. See `security-check` §7.
 - **Fail fast and loudly on programmer error** (misconfiguration, invalid state, missing
   required env var). Crash at startup rather than serving broken traffic.
 - **Handle expected failures explicitly** (validation, conflict, not-found, dependency
@@ -317,7 +317,7 @@ has leaked.
   parsing, route tables, template compilation, dependency wiring, regex compilation. Make it
   an explicit step in the deployment pipeline rather than a lazy cache that the first
   unlucky request pays for.
-- **Never commit secrets.** See `security-practices` §5.
+- **Never commit secrets.** See `security-check` §5.
 
 ### 5.3 Services
 
@@ -525,7 +525,7 @@ automatically.
   boundaries via a header. Return it to the client too.
 - **Never log secrets, credentials, tokens, full card numbers, or unnecessary PII.**
   Maintain a redaction list and apply it in the logger itself, not at each call site. See
-  `security-practices` §7.
+  `security-check` §7.
 - **Use levels meaningfully.** `ERROR` = a human must look at this. `WARN` = degraded but
   handled. `INFO` = notable business events. `DEBUG` = off in production. An `ERROR` log
   that fires routinely trains everyone to ignore all `ERROR` logs.
@@ -570,7 +570,7 @@ Conflating them causes restart loops when a database blips.
 - **Do work once**: compute-per-request that could be compute-per-deploy (config parsing,
   regex compilation, template parsing, key derivation) belongs at startup.
 - **Rate-limit every public endpoint**, and more strictly on expensive and auth-related ones.
-  See `security-practices` §6.
+  See `security-check` §6.
 
 ---
 

@@ -1,8 +1,11 @@
-# Review checklist: Security Practices
+# Review checklist: Security Check
 
-The condensed form of the `security-practices` skill. Use it as a review pass over a diff, or as a
+The condensed form of the `security-check` skill. Use it as a review pass over a diff, or as a
 pull-request template. Each item maps to a numbered section of that skill's SKILL.md,
 so read the section when an item needs its reasoning.
+
+The last group is different: it applies to a report rather than to a diff, and is the gate a
+security check passes through before it goes to the owner.
 
 ## Review checklist
 
@@ -67,3 +70,14 @@ so read the section when an item needs its reasoning.
 - [ ] `SECURITY.md` present; incident response plan documented
 - [ ] Architecture tests enforce the structural invariants
 - [ ] Destructive tooling refuses to run against production
+
+**Before sending a security report**
+- [ ] Every finding states what an attacker gains, not what the rule says
+- [ ] Every high finding is `proved` by a request, not inferred from the code
+- [ ] Each proof is in the repository: a test marked expected-failure, or a repro script
+- [ ] Duplicates across passes merged, and ratings reconciled against each other
+- [ ] Nothing was fixed before the owner chose
+- [ ] Skipped passes named in "Not tested", with the reason
+- [ ] The word "secure" appears nowhere as a verdict
+- [ ] The report names the app it audits, and the name is the right one
+- [ ] Production, real users, real money and the project's own credentials were never touched
