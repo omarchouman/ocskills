@@ -217,7 +217,10 @@ def _slug(heading):
 
 
 for p_ in markdown_files():
-    text = _strip_code(io.open(p_, encoding="utf-8").read())
+    # Fences only. _strip_code would remove inline code too, and a heading written as
+    # "`security-check`, step by step" would lose the word it is named after, so its slug
+    # would never match the anchor GitHub generates, which only drops the backticks.
+    text = _strip_fences(io.open(p_, encoding="utf-8").read())
     anchors = {_slug(m.group(1)) for m in re.finditer(r"^#{1,6} (.+)$", text, re.M)}
     for m in re.finditer(r"\]\(#([^)]+)\)", text):
         if m.group(1) not in anchors:
