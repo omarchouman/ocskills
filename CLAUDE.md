@@ -66,7 +66,8 @@ Two passes, both before anything is pushed.
 
 1. **`python3 scripts/validate.py`** must pass. If a check fails on something that is actually
    fine, the check is wrong: fix the check, do not weaken the content. If you add or change a
-   check, run `--self-test` on the scaffold pattern to prove it can still fail.
+   check, run `--self-test` on the scaffold pattern to prove it can still fail. This run cannot
+   see the commit you are about to make, so Gate 5 runs it once more.
 2. **Re-read the diff** against what the validator cannot see: does each new rule have a
    trigger and a stated cost, does it survive a counter-example, does it duplicate something a
    general practice skill already says, and did a restructuring drop a paragraph.
@@ -82,6 +83,11 @@ around 50 characters, a body explaining why, no attribution trailers.
 One logical change per commit, pushed as it is finished rather than batched. If the work
 touched a rule and its checklist entry, that is one commit, not two.
 
+**Run `python3 scripts/validate.py` again once the commit exists, and before pushing.** The
+version-bump check reads `HEAD` against `HEAD~1`, so the Gate 4 run judged the previous commit
+rather than this one, and a commit that passed there can still fail in CI. That has happened
+once already, on a commit whose only change was deleting stray bytecode.
+
 ### Gate 6 - Confirm the remote
 
 The task is not done when the push succeeds. Check that CI went green:
@@ -90,8 +96,11 @@ The task is not done when the push succeeds. Check that CI went green:
 gh run list --limit 1 --json conclusion,status
 ```
 
-A red run means the task is still open. Local and CI run the same script, so a divergence is
-itself the finding: something is environment-dependent that should not be.
+A red run means the task is still open. Local and CI run the same script, so start by
+checking that both ran against the same commit: the likeliest cause is a local run that
+happened before the commit existed, which is what the second run in Gate 5 prevents. Where
+both genuinely ran against the same commit, the divergence is itself the finding, and
+something is environment-dependent that should not be.
 
 This gate closes the [Definition of done](#definition-of-done).
 
