@@ -14,6 +14,7 @@ legitimately does not.
 - [`security-check`, step by step](#security-check-step-by-step)
 - [`playbook-builder`, and what it asks](#playbook-builder-and-what-it-asks)
 - [Auditing what you already shipped](#auditing-what-you-already-shipped)
+- [Artifacts in two languages](#artifacts-in-two-languages)
 - [Short names](#short-names)
 - [Reviewing with these](#reviewing-with-these)
 - [Using them without Claude Code](#using-them-without-claude-code)
@@ -41,11 +42,13 @@ Nothing else to configure. Each skill declares when it applies and loads itself.
 | `playbook-builder` | "Codify how we work", "write our standards" | Builds a `CLAUDE.md` for **your** repo as an ordered gate pipeline, from tracked issue to closed loop, plus the standards behind it |
 | `interface-craft` | "Looks AI-generated", "polish this screen" | Turns a generated-looking UI into a designed one: the tells, then a direction from the product, then spacing, color, type, copy, layout, detail and motion |
 | `remove-slop` | "Audit this", "why is it slow", "is it ready to ship" | Audits an app that already exists: measured performance, payload, missing states, default templates, absent 404 and meta tags, keys in the bundle, mobile |
+| `artifact` | "Make an artifact", a report, explainer, walkthrough, guide or checklist to publish | Builds a page carrying the same content in plain English and in Lebanese Arabizi, switched by a toggle in the top right: the bilingual contract, the reading level, the shape of each type, when a diagram earns its place, and a script that fails a half-translated page |
 
 The practice skills apply while code is written. `playbook-builder` is the one that makes
 this yours. `remove-slop`, `interface-craft` and the audit half of `security-check` run
 backwards, over something that already exists: what it does, how it looks, and whether it
-holds up to someone trying to get in.
+holds up to someone trying to get in. `artifact` is the one that produces something to read
+rather than something to run.
 
 ## How triggering works
 
@@ -189,6 +192,41 @@ it could not measure is reported as unverified rather than as a defect.
 generated interface, derives a direction from the product rather than from a trend, and then
 works one layer at a time through spacing, color, type, copy, layout, detail and motion.
 
+## Artifacts in two languages
+
+`artifact` builds a published page that carries the same content twice, in plain English and
+in Lebanese Arabizi, with a toggle in the top right. Both languages ship inside the page, so
+nothing is translated at runtime and no reader waits. English is what opens first, and the
+page remembers the choice after the first switch.
+
+Two decisions do most of the work. The first is that parity covers **every** string a reader
+can see, not just the prose: table headers, figure captions, SVG labels, chart axes and alt
+text all pair, because a page where the body switches and the labels do not reads as
+unfinished rather than as monolingual. The second is that the Arabizi is written as spoken
+Lebanese rather than as Modern Standard Arabic in Latin letters. `raye7` and not
+`sa-adhhab`. That one rule is the difference between a page that sounds like a person and a
+page that is technically readable and socially wrong, and the skill ships the letter table,
+the word list and the worked sentence pairs that keep the spelling consistent across pages.
+
+Technical vocabulary deliberately stays in English with the Lebanese article, as `el API` and
+`el database`, because that is how the words are actually said and translating them gives the
+reader a term they then have to translate back.
+
+It ships a checker for the failure that is invisible until someone flips the toggle:
+
+```
+$ python3 skills/artifact/scripts/check-artifact.py page.html
+```
+
+It fails on a string left in one language, an uncovered SVG label or table header, a missing
+toggle, an unguarded `localStorage` call, `dir="rtl"` set on Arabizi (which is Latin script
+and stays left to right), a missing theme state, and an unpinned or off-host CDN script. It
+is self-tested against a deliberately broken page and a correct one, the way `recon.py` is.
+
+```
+/ocskills:artifact
+```
+
 ## Short names
 
 Plugin components are namespaced, so `/ocskills:remove-slop` is the full name and the prefix
@@ -236,6 +274,7 @@ For **Codex, Cursor, or any agent that reads a project file**, point at the skil
 - Before any commit or pull request → ocskills/skills/git-practices/SKILL.md
 - Auditing an app that already exists → ocskills/skills/remove-slop/SKILL.md
 - Polishing a screen that looks generated → ocskills/skills/interface-craft/SKILL.md
+- Any report, explainer or walkthrough to publish → ocskills/skills/artifact/SKILL.md
 ```
 
 Or vendor the whole thing:

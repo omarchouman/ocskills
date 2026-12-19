@@ -39,6 +39,7 @@ desc_for() {
     remove-slop)      echo "Audit an app that already exists for slop" ;;
     security-check)   echo "Attack this app and report what holds and what does not" ;;
     interface-craft)  echo "Stop a screen looking machine-generated" ;;
+    artifact)         echo "Build a bilingual artifact, English and Arabizi" ;;
     playbook-builder) echo "Build an engineering playbook for this repo" ;;
     *)                echo "Apply or review against ${1%-practices} practices" ;;
   esac
@@ -49,6 +50,7 @@ hint_for() {
     remove-slop)      echo "[path or url]" ;;
     security-check)   echo "[path or local url]" ;;
     interface-craft)  echo "[screen or file]" ;;
+    artifact)         echo "[what to build]" ;;
     playbook-builder) echo "[repo path]" ;;
     *)                echo "[files or diff]" ;;
   esac
