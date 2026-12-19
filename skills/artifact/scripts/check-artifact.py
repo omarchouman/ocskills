@@ -32,6 +32,8 @@ NO_TEXT_CHECK = {"code", "pre", "kbd", "samp", "var", "tt", "script", "style", "
 
 ATTR_PAIRS = ("alt", "title", "aria-label", "placeholder")
 
+COLOR = r"(#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|oklch\([^)]*\))"
+
 ALLOWED_CDN = ("cdnjs.cloudflare.com", "cdn.jsdelivr.net/npm/", "unpkg.com",
                "cdn.tailwindcss.com", "code.jquery.com")
 # Tailwind's play CDN carries no version in its URL, so pinning does not apply to it.
@@ -49,6 +51,9 @@ CHECKS = [
     ("localstorage-unguarded", "every localStorage call is inside try and catch"),
     ("theme-states-missing", "the page defines a dark theme both ways"),
     ("body-background-missing", "body has an explicit background"),
+    ("color-literal", "colours go through a token, not a literal"),
+    ("fixed-width-container", "no fixed width wide enough to break a phone"),
+    ("img-alt-missing", "every image has an alt attribute"),
     ("title-missing", "the page has a title"),
     ("cdn-host", "external scripts come from an allowed host"),
     ("cdn-unpinned", "external scripts name an exact version"),
@@ -138,6 +143,46 @@ def exempt(node):
         if n.attr("lang") in (EN, AR):
             return True
     return False
+
+
+# Only the properties where a literal actually breaks the dark theme. A raw rgba inside a
+# box-shadow is ordinary practice and flagging it would train an author to ignore the check.
+COLOR_PROPS = re.compile(
+    r"^(color|background|background-color|background-image|border[\w-]*|outline[\w-]*"
+    r"|fill|stroke|accent-color|caret-color)$")
+
+
+def innermost_blocks(css):
+    """(selector, body) for every ruleset with no nested braces, @media children included.
+
+    A declaration inside a :root block is where literals belong, so the selector is what
+    decides whether a literal is a finding.
+    """
+    return [(m.group(1), m.group(2)) for m in re.finditer(r"([^{}]*)\{([^{}]*)\}", css)]
+
+
+def media_spans(css):
+    """Character ranges covered by an @media block, by brace matching.
+
+    A fixed width inside a media query is a deliberate desktop rule, so those ranges are
+    excluded from the width check rather than reported and then dismissed every time.
+    """
+    spans = []
+    for m in re.finditer(r"@media\b", css):
+        i = css.find("{", m.start())
+        if i < 0:
+            continue
+        depth, j = 0, i
+        while j < len(css):
+            if css[j] == "{":
+                depth += 1
+            elif css[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        spans.append((m.start(), j))
+    return spans
 
 
 def siblings(node):
@@ -236,6 +281,44 @@ def analyze(html):
     if not re.search(r"(^|[,{}\s])body\s*(,[^{]*)?\{[^}]*background", css, re.S | re.I | re.M):
         fail("body-background-missing", "no body rule setting a background")
 
+    # A literal colour outside a token block cannot be redefined for dark mode, so the page
+    # half-switches and reads as broken rather than as dark.
+    for selector, body in innermost_blocks(css):
+        if ":root" in selector or "[data-theme" in selector:
+            continue
+        for decl in body.split(";"):
+            if ":" not in decl:
+                continue
+            prop, _, value = decl.partition(":")
+            if not COLOR_PROPS.match(prop.strip().lower()):
+                continue
+            lit = re.search(COLOR, value)
+            if lit:
+                fail("color-literal",
+                     '%s { %s: %s } is a literal, not a token'
+                     % (" ".join(selector.split())[:40], prop.strip(), lit.group(1)))
+
+    for n in t.elements:
+        for a in ("fill", "stroke"):
+            v = n.attr(a)
+            if v and re.match(COLOR + "$", v.strip()):
+                fail("color-literal",
+                     'line %d: <%s %s="%s">, use currentColor or a var so dark mode reaches it'
+                     % (n.line, n.tag, a, v.strip()))
+
+    skip = media_spans(css)
+    for m in re.finditer(r"(?<![-\w])width\s*:\s*(\d+)px", css):
+        if any(a <= m.start() <= b for a, b in skip):
+            continue
+        if int(m.group(1)) > 480:
+            fail("fixed-width-container",
+                 "width: %spx outside a media query, wider than a phone" % m.group(1))
+
+    for n in t.elements:
+        if n.tag == "img" and not n.has("alt"):
+            fail("img-alt-missing",
+                 'line %d: <img src="%s"> has no alt' % (n.line, (n.attr("src") or "")[:40]))
+
     titles = [n for n in t.elements if n.tag == "title"]
     if not titles or not any("".join(d for d, _ in n.text).strip() for n in titles):
         fail("title-missing", "no non-empty <title>")
@@ -283,13 +366,16 @@ def report(found, label):
 DIRTY = """<style>
   :root { --bg: #fff; }
   .rtl { direction: rtl; }
+  .card { background: #ffffff; border: 1px solid #e2e8f0; }
+  .shell { width: 900px; }
 </style>
 <div class="langbar"><button>EN</button></div>
 <h2><span lang="en">How a request travels</span></h2>
 <p lang="ar">El browser byes2al el server.</p>
 <table><tr><th>Status</th></tr></table>
-<svg><text x="10" y="20">Request</text></svg>
+<svg><text x="10" y="20" fill="#ff0000">Request</text></svg>
 <img src="a.png" alt="Login screen">
+<img src="b.png">
 <p dir="rtl" lang="en">Wrong direction</p>
 <script src="https://evil.example.com/x.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/d3.min.js"></script>

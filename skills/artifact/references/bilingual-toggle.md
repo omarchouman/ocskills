@@ -176,4 +176,4 @@ when the script fails, and a crash in a private window.
 
 It does not prevent a pair whose two halves say different things, and it does not prevent a
 box sized to the English clipping the Arabizi. Both need a human to flip the toggle and read,
-which is why `artifact` §8 asks for that separately from running the script.
+which is why `artifact` §10 asks for that separately from running the script.

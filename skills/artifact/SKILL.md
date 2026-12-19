@@ -7,14 +7,18 @@ description: >-
   string, Latin script so the Arabizi side stays ltr), how to write English simple enough for
   a reader who is new to the subject, how to write Arabizi that sounds spoken rather than
   like transliterated Modern Standard Arabic, the shape of a report, explanation, walkthrough,
-  checklist or comparison, and when a diagram or an infographic earns its place. Use this
+  checklist or comparison, when a diagram or an infographic earns its place, how to read the
+  branding (name, logo, palette, type) out of the project the artifact is about and apply it
+  without making the page unreadable, and how to make it work on a phone. Use this
   whenever the user asks for an artifact, a report, an explainer, a walkthrough, a guide, a
   one-pager, a checklist, a summary page, or anything else they want published and shared,
   even when they never say the word artifact and never mention language, because the toggle
   and the reading level are the whole point and both are expensive to retrofit into a finished
   page. Read references/bilingual-toggle.md before writing any markup, references/arabizi.md
   before writing a single Arabizi line, references/types.md for the shape of the type being
-  built, and run scripts/check-artifact.py before calling it done.
+  built, and references/branding.md when the artifact is about a project that has a brand. Run
+  scripts/brand.py to read that brand out of the codebase and scripts/check-artifact.py before
+  calling it done.
 ---
 
 # Artifact
@@ -52,6 +56,10 @@ deciding alone, because the toggle is the reason this skill exists.
   the skeleton in [references/types.md](references/types.md), and the reader decides the
   reading level. A page written for "whoever opens it" ends up pitched at the author, which
   is the most common reason an explainer explains nothing.
+- **Read the project's brand before choosing a single colour.** Run
+  `python3 scripts/brand.py <project>` and apply it per §8. A palette decided after the page
+  is built means touching every rule in it, and a page built neutral and recoloured later
+  keeps the neutral version's contrast decisions, which were made against different values.
 - **Write the English content in full first, then the Arabizi, then the page.** Writing both
   languages into the markup as you go produces a page where the two halves say different
   things, because the second one gets written to fit the layout rather than to match the
@@ -200,7 +208,66 @@ rules apply across all of them.
 - **Give every visual a caption that stands alone.** A reader who skips the prose and reads
   only captions should still follow the page, and a caption is paired text like any other.
 
-## 8. Verify
+## 8. Branding
+
+An artifact about a project should look like it belongs to that project: a reader recognises
+the mark and the colour before they read a word, and a page carrying them gets forwarded to
+the people who have to act on it. Run [scripts/brand.py](scripts/brand.py) against the project
+root and apply what it finds with [references/branding.md](references/branding.md).
+
+- **Detect, never invent.** The script returns `null` for anything it cannot resolve and names
+  it in `missing`. A guessed brand is worse than a plain one, because the reader trusts it,
+  forwards it, and the owner has to correct it. Where nothing is detected, ask once for the
+  name and one colour, then build it neutral if no answer comes. A neutral artifact is a
+  finished artifact.
+- **The brand supplies the accent, the logo and the type. It does not supply the whole
+  palette.** A product's colours are tuned for a marketing page, and applied to a document they
+  produce something nobody can read for ten minutes, which the reader blames on the content.
+  Keep the page's own neutral surface and text ramp and let the brand colour the things that
+  point: links, the active toggle, section rules, one highlighted node per diagram, the primary
+  chart series. The test is the body text: if the brand has touched the colour behind a
+  paragraph, it has gone too far.
+- **Keep status and severity colours out of the brand.** A product whose brand is red cannot
+  have red mean "error", and a green brand cannot have green mean both the company and
+  "passed". One semantic set, the same on every artifact, so a reader does not relearn the
+  labels per page.
+- **Check contrast after the swap, in both themes.** An accent chosen for a white marketing
+  hero often fails on a document surface and fails worse on a dark one. Darken or lighten it
+  for text and keep the brand value for fills, rather than shipping the failure.
+  `frontend-practices` §6.3 carries the ratios.
+- **Every colour goes through a token.** A literal hex inside a rule is a colour the dark theme
+  cannot reach, so the page half-switches and looks broken rather than dark. `brand.py --css`
+  emits the block to paste, with the file each value came from beside it.
+- **Use the logo once, in the header, unmodified.** Never recoloured, never stretched. Where
+  there is no logo file, set the product name as a wordmark in the brand font, which reads as
+  deliberate where an invented mark does not.
+
+## 9. Mobile
+
+Most of these pages are opened on a phone, often from a message, and a page that only ever
+rendered on a laptop has never been seen at the size most readers will use.
+
+- **One column below 640px, and no layout that depends on two.** A two-column comparison that
+  becomes two stacked columns on a phone has lost the comparison, so pair the rows instead.
+- **A 16px gutter, and no horizontal scroll at 360px.** Sideways scrolling on a document is
+  read as breakage, and the usual cause is one wide element: a table, a code block, or an SVG
+  with a fixed width.
+- **Tap targets at least 44px, the toggle included.** It is the one control on the page, it
+  lives in a corner where thumbs are least accurate, and a missed tap on it looks like a page
+  that does not work.
+- **A wide table scrolls inside its own labelled container, and never squashes.** Say that it
+  scrolls, because a reader cannot see an overflow they have not touched. Where the table is
+  the content rather than a reference, give it a stacked form on narrow screens instead.
+- **Diagrams scale by `viewBox` with no fixed pixel width, and their labels have a floor.**
+  Text that scales with the drawing becomes unreadable on a phone, which turns the diagram
+  into decoration at exactly the size where it was needed most.
+- **Keep the sticky bar short.** It costs vertical space on every screen of the page, and on a
+  phone a tall header leaves a window too small to read a paragraph in.
+- **Never set a fixed height, a fixed width or `white-space: nowrap` on anything holding
+  paired text**, per §2. Arabizi usually runs longer, and the clipping appears only after the
+  toggle is flipped on a narrow screen.
+
+## 10. Verify
 
 - **Run `python3 scripts/check-artifact.py <file>` and fix what it reports.** It is
   deterministic, offline and finishes in under a second. It fails on a string with only one
@@ -210,10 +277,14 @@ rules apply across all of them.
 - **Flip the toggle and read the whole page in Arabizi.** The script finds missing pairs; it
   cannot tell you that a pair exists and says the wrong thing. Reading it is the only check
   for that, and it takes a minute.
-- **Open it at phone width before publishing.** Paired text changes the height of every
-  block, so a layout that only ever rendered in English has never been seen at its real size.
+- **Open it at 360px and at 1280px, in both languages.** That is four renders, and each one
+  has found something the other three did not: paired text changes the height of every block,
+  and the narrow render is where a wide table or a fixed width shows up.
+- **Re-run `brand.py` if the project's palette changed since the page was built.** The page
+  carries detected values, not a live link to them, so a rebrand leaves the artifact wrong and
+  confident.
 
-## 9. Anti-patterns
+## 11. Anti-patterns
 
 - **Translating the page after it is built.** Retrofitting pairs into finished markup means
   touching every node, and the ones that get missed are the labels nobody rereads. Both
@@ -227,6 +298,15 @@ rules apply across all of them.
 - **Real customer data, credentials or personal information pasted in to make a page
   concrete.** An Artifact is a published page. Use realistic invented values, per
   `security-check` §8, and never an API key, per `security-check` §5.
+- **Inventing a brand because none was detected.** A plain page is honest. A page in the wrong
+  blue, with a mark nobody approved, is a correction the owner has to ask for, per §8.
+- **Taking the product's hero treatment.** The gradient, the glow, the decorative blobs and the
+  marketing type scale are built to sell on first sight, and an artifact is built to be read to
+  the end. `interface-craft` §12 covers why they read as generated anyway.
+- **Colour written as a literal instead of a token.** The page then half-switches in dark mode,
+  which looks broken rather than dark, per §8.
+- **A diagram that is legible only on a laptop.** At phone width it becomes decoration, and it
+  was load-bearing, per §9.
 - **Calling the page final without flipping the toggle.** Half the artifact has then never
   been read by anyone, including you.
 

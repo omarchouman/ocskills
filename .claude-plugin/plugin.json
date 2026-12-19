@@ -1,7 +1,7 @@
 {
   "name": "ocskills",
-  "version": "2.1.0",
-  "description": "Language-agnostic engineering standards as triggered skills (frontend, backend, database, git), a security skill that is both the defensive standard and an audit that attacks an app against it and reports what it finds, a builder that turns your team's own conventions into a playbook agents will actually follow, an auditor that finds what is already wrong with an app you shipped, a craft pass that stops a screen looking machine-generated, and a builder for bilingual artifacts in plain English and Lebanese Arabizi with a toggle between them.",
+  "version": "2.2.0",
+  "description": "Language-agnostic engineering standards as triggered skills (frontend, backend, database, git), a security skill that is both the defensive standard and an audit that attacks an app against it and reports what it finds, a builder that turns your team's own conventions into a playbook agents will actually follow, an auditor that finds what is already wrong with an app you shipped, a craft pass that stops a screen looking machine-generated, and a builder for bilingual artifacts in plain English and Lebanese Arabizi, branded from the project they describe and readable on a phone.",
   "author": {
     "name": "Omar Chouman",
     "url": "https://github.com/omarchouman"
@@ -34,7 +34,9 @@
     "bilingual",
     "arabizi",
     "lebanese",
-    "documentation"
+    "documentation",
+    "branding",
+    "responsive"
   ],
   "skills": [
     "./skills/frontend-practices",

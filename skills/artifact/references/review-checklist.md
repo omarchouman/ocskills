@@ -6,7 +6,9 @@ reasoning.
 
 Run `python3 skills/artifact/scripts/check-artifact.py <file>` first. It settles everything in
 the first group mechanically, and there is no point reviewing prose on a page that is still
-missing half its labels.
+missing half its labels. Where the artifact is about a project with a brand,
+`python3 skills/artifact/scripts/brand.py <project>` is what the branding group is checked
+against.
 
 ## Review checklist
 
@@ -37,6 +39,26 @@ missing half its labels.
 - [ ] No section kept only because the skeleton has a slot for it
 - [ ] The type's own skeleton followed, or a stated reason for departing from it
 
+**Branding**
+- [ ] `brand.py` was run against the project, and its values were used rather than guessed
+- [ ] Nothing invented: an undetected field was asked about or left neutral
+- [ ] The brand colours the accents only, and no brand colour sits behind body text
+- [ ] Status and severity colours are the semantic set, independent of the brand
+- [ ] Accent contrast checked against both the light and the dark surface
+- [ ] A derived dark accent where none was detected, and said to be derived
+- [ ] Every colour goes through a token, with no literal hex inside a rule
+- [ ] The logo appears once, in the header, unrecoloured and unstretched, with paired alt text
+- [ ] No hero gradient, glow or marketing type scale carried over from the product
+
+**Mobile**
+- [ ] No horizontal scroll at 360px, with a 16px gutter
+- [ ] One column below 640px, and no comparison that depends on two
+- [ ] Tap targets at least 44px, the toggle included
+- [ ] Wide tables scroll in a labelled container, or stack, and never squash
+- [ ] Diagrams scale by `viewBox`, with a floor on label size
+- [ ] The sticky bar is short enough to leave a readable window
+- [ ] Rendered at 360px and 1280px, in both languages: four renders
+
 **Visuals**
 - [ ] Every visual carries information the prose does not
 - [ ] Diagram and chart labels paired, not only the body text
@@ -45,7 +67,6 @@ missing half its labels.
 - [ ] No chart for fewer than about five numbers
 
 **Before publishing**
-- [ ] Opened at phone width, in both languages
 - [ ] No fixed height, fixed width or `white-space: nowrap` on anything holding paired text
 - [ ] No real customer data, personal information or credentials anywhere in the page
 - [ ] The page title is in English and names the page in a few words

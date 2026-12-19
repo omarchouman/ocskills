@@ -42,7 +42,7 @@ Nothing else to configure. Each skill declares when it applies and loads itself.
 | `playbook-builder` | "Codify how we work", "write our standards" | Builds a `CLAUDE.md` for **your** repo as an ordered gate pipeline, from tracked issue to closed loop, plus the standards behind it |
 | `interface-craft` | "Looks AI-generated", "polish this screen" | Turns a generated-looking UI into a designed one: the tells, then a direction from the product, then spacing, color, type, copy, layout, detail and motion |
 | `remove-slop` | "Audit this", "why is it slow", "is it ready to ship" | Audits an app that already exists: measured performance, payload, missing states, default templates, absent 404 and meta tags, keys in the bundle, mobile |
-| `artifact` | "Make an artifact", a report, explainer, walkthrough, guide or checklist to publish | Builds a page carrying the same content in plain English and in Lebanese Arabizi, switched by a toggle in the top right: the bilingual contract, the reading level, the shape of each type, when a diagram earns its place, and a script that fails a half-translated page |
+| `artifact` | "Make an artifact", a report, explainer, walkthrough, guide or checklist to publish | Builds a page carrying the same content in plain English and in Lebanese Arabizi, switched by a toggle in the top right: the bilingual contract, the reading level, the shape of each type, when a diagram earns its place, branding read out of the project it describes, mobile layout, and a script that fails a half-translated page |
 
 The practice skills apply while code is written. `playbook-builder` is the one that makes
 this yours. `remove-slop`, `interface-craft` and the audit half of `security-check` run
@@ -212,6 +212,26 @@ Technical vocabulary deliberately stays in English with the Lebanese article, as
 `el database`, because that is how the words are actually said and translating them gives the
 reader a term they then have to translate back.
 
+**It brands the page from the project it describes.** A second script reads the product name,
+the logo, the palette, the type and the radius out of the codebase, from the web manifest, the
+Tailwind config, the CSS custom properties and the asset tree, and emits them with the file
+each value came from, because three of the probes read configuration as text and a human has
+to be able to check them:
+
+```
+$ python3 skills/artifact/scripts/brand.py /path/to/project --css
+```
+
+Anything it cannot resolve comes back `null` and is named in `missing`, so the skill asks once
+and then ships the page neutral rather than guessing. A guessed brand is worse than a plain
+one: the reader trusts it, forwards it, and the owner has to correct it.
+
+The judgment that matters is what the brand is allowed to touch. It supplies the accent, the
+logo and the type, not the whole palette, because a product's colours are tuned for a
+marketing page and applied to a document they produce something nobody can read for ten
+minutes. The page keeps its own neutral surface and text ramp. Status and severity colours stay
+out of the brand entirely, so a product whose brand is red cannot have red mean "error".
+
 It ships a checker for the failure that is invisible until someone flips the toggle:
 
 ```
@@ -220,8 +240,10 @@ $ python3 skills/artifact/scripts/check-artifact.py page.html
 
 It fails on a string left in one language, an uncovered SVG label or table header, a missing
 toggle, an unguarded `localStorage` call, `dir="rtl"` set on Arabizi (which is Latin script
-and stays left to right), a missing theme state, and an unpinned or off-host CDN script. It
-is self-tested against a deliberately broken page and a correct one, the way `recon.py` is.
+and stays left to right), a missing theme state, a colour written as a literal instead of a
+token, a fixed width wide enough to break a phone, an image with no alt, and an unpinned or
+off-host CDN script. It is self-tested against a deliberately broken page and a correct one,
+the way `recon.py` is.
 
 ```
 /ocskills:artifact
