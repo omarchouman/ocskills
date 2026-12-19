@@ -257,7 +257,15 @@ if len(parents) == 2:
     changed = subprocess.check_output(
         ["git", "diff", "--name-only", "HEAD~1", "HEAD"],
         stderr=subprocess.DEVNULL).decode("utf-8").split()
-    touched = [f for f in changed if f.startswith("skills/")]
+    # Content only. Deleting a stray .pyc that landed under skills/ is not a change that
+    # reaches an installer, and failing it forces a version published for nothing.
+    def _is_content(f):
+        if not f.startswith("skills/"):
+            return False
+        return not (f.endswith((".pyc", ".pyo")) or "__pycache__/" in f
+                    or os.path.basename(f) == ".DS_Store")
+
+    touched = [f for f in changed if _is_content(f)]
     if touched:
         before, after = _version_at("HEAD~1"), _version_at("HEAD")
         if before is not None and before == after:
